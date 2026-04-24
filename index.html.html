@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain Builder v2 – 7th Grade Skill Station</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #1f2335;
+    --accent: #f4a027;
+    --accent2: #3ecfb2;
+    --accent3: #e25c6a;
+    --accent4: #9b7fe8;
+    --text: #eef0f6;
+    --muted: #8891aa;
+    --border: #2a2e3f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 64px;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(244,160,39,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .max-w { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header { text-align: center; margin-bottom: 28px; animation: fadeDown 0.5s ease both; }
+  .eyebrow { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); font-weight: 500; margin-bottom: 8px; }
+  header h1 { font-family: 'Syne', sans-serif; font-size: clamp(26px, 6vw, 42px); font-weight: 800; line-height: 1.1; }
+  header p { color: var(--muted); margin-top: 10px; font-size: 14px; max-width: 520px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+
+  /* PROGRESS */
+  .progress-bar-outer { height: 4px; background: var(--border); border-radius: 99px; margin-bottom: 22px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 99px; transition: width 0.5s ease; }
+  .progress-label { font-size: 11px; color: var(--muted); text-align: right; margin-bottom: 6px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; animation: fadeDown 0.5s 0.1s ease both; }
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 12px;
+    padding: 7px 15px; border-radius: 999px; border: 1.5px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
+
+  /* PANELS */
+  .panel { display: none; animation: fadeIn 0.3s ease both; }
+  .panel.active { display: block; }
+
+  /* CARD */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+  .card-label { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent2); font-weight: 500; margin-bottom: 8px; }
+  .card h2 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; }
+  .card p { color: #c0c7dc; font-size: 14px; line-height: 1.75; margin-bottom: 10px; }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    color: var(--accent); border-bottom: 1px solid var(--border);
+    padding-bottom: 7px; margin-bottom: 14px; margin-top: 6px;
+  }
+
+  /* PASSAGE BOX */
+  .passage {
+    background: #1a2035; border: 1px solid #2a3060;
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+    color: var(--text); font-size: 14px; line-height: 1.85;
+  }
+  .passage .pass-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); font-weight: 500; margin-bottom: 10px; display: block;
+  }
+  .passage p { margin-bottom: 12px; }
+  .passage p:last-child { margin-bottom: 0; }
+
+  /* VOCAB */
+  .vocab-word { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+  .vocab-word .word { font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+  .vocab-word .pos { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .vocab-word .context { color: #c0c7dc; font-size: 13px; line-height: 1.65; font-style: italic; margin-bottom: 8px; }
+  .reveal-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--accent2);
+    font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 5px 12px;
+    border-radius: 7px; cursor: pointer; transition: all 0.2s;
+  }
+  .reveal-btn:hover { background: var(--accent2); color: #111; border-color: var(--accent2); }
+  .definition {
+    display: none; margin-top: 10px; padding: 11px 14px;
+    background: rgba(62,207,178,0.06); border-left: 3px solid var(--accent2);
+    border-radius: 0 8px 8px 0; color: #c0c7dc; font-size: 13px; line-height: 1.65;
+  }
+  .definition.show { display: block; animation: fadeIn 0.2s ease; }
+
+  /* MULTIPLE CHOICE */
+  .question-block { margin-bottom: 22px; }
+  .question-text {
+    font-size: 14px; color: var(--text); line-height: 1.75; margin-bottom: 12px;
+    padding: 13px 15px; background: var(--card2); border-radius: 10px;
+  }
+  .question-text strong { color: var(--accent); }
+  .choices { display: flex; flex-direction: column; gap: 7px; }
+  .choice {
+    padding: 10px 15px; border: 1.5px solid var(--border); border-radius: 9px;
+    cursor: pointer; font-size: 13px; color: #c0c7dc; background: var(--card2);
+    transition: all 0.18s; text-align: left; line-height: 1.5;
+  }
+  .choice:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+  .choice.correct { border-color: var(--accent2); background: rgba(62,207,178,0.1); color: var(--accent2); font-weight: 500; }
+  .choice.wrong { border-color: var(--accent3); background: rgba(226,92,106,0.1); color: var(--accent3); }
+  .feedback {
+    font-size: 13px; margin-top: 9px; padding: 9px 13px;
+    border-radius: 8px; display: none; line-height: 1.6;
+  }
+  .feedback.show { display: block; animation: fadeIn 0.2s ease; }
+  .feedback.correct { background: rgba(62,207,178,0.07); color: var(--accent2); border-left: 3px solid var(--accent2); }
+  .feedback.wrong { background: rgba(226,92,106,0.07); color: #f0909a; border-left: 3px solid var(--accent3); }
+
+  /* SCORE */
+  .score-display { text-align: center; padding: 20px; background: var(--card2); border: 1px solid var(--border); border-radius: 14px; margin-top: 18px; display: none; }
+  .score-display.show { display: block; animation: fadeIn 0.4s ease; }
+  .score-big { font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; color: var(--accent); }
+  .score-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  /* WRITING */
+  .prompt-box { background: var(--card2); border: 1px solid var(--border); border-radius: 11px; padding: 15px 17px; margin-bottom: 13px; }
+  .prompt-box .scenario { font-style: italic; color: var(--muted); font-size: 12px; margin-bottom: 8px; display: block; }
+  .prompt-box p { color: var(--text); font-size: 14px; line-height: 1.7; }
+
+  textarea {
+    width: 100%; background: var(--card2); border: 1.5px solid var(--border);
+    border-radius: 11px; color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; line-height: 1.75; padding: 13px 15px; resize: vertical;
+    min-height: 160px; transition: border-color 0.2s; outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+  .word-count { text-align: right; font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+  .checklist { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 13px; color: #c0c7dc; line-height: 1.5; }
+  .check-item input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; margin-top: 2px; flex-shrink: 0; }
+  .check-item.checked { color: var(--accent2); text-decoration: line-through; text-decoration-color: rgba(62,207,178,0.4); }
+
+  /* TIP CARDS */
+  .tip-card { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; background: var(--card2); border: 1px solid var(--border); border-radius: 11px; margin-bottom: 11px; }
+  .tip-icon { font-size: 20px; min-width: 32px; text-align: center; margin-top: 1px; }
+  .tip-content strong { display: block; font-size: 13px; color: var(--accent); margin-bottom: 3px; font-family: 'Syne', sans-serif; }
+  .tip-content p { color: #c0c7dc; font-size: 13px; line-height: 1.65; margin: 0; }
+
+  /* ROOTS TABLE */
+  .roots-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .roots-table th { background: rgba(155,127,232,0.15); color: var(--accent4); font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  .roots-table td { padding: 9px 12px; font-size: 13px; color: #c0c7dc; border-bottom: 1px solid rgba(42,46,63,0.5); line-height: 1.5; }
+  .roots-table tr:last-child td { border-bottom: none; }
+  .roots-table td:first-child { color: var(--accent4); font-weight: 500; font-family: 'Syne', sans-serif; font-size: 15px; }
+
+  /* FILL IN BLANK */
+  .fill-blank { 
+    display: inline-block; width: 120px; border-bottom: 2px solid var(--accent);
+    background: transparent; color: var(--accent); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; padding: 2px 6px; outline: none; text-align: center;
+  }
+
+  /* COMPARE BOX */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .compare-col { background: var(--card2); border: 1px solid var(--border); border-radius: 11px; padding: 14px; }
+  .compare-col h4 { font-family: 'Syne', sans-serif; font-size: 13px; color: var(--accent2); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .compare-col ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .compare-col li { font-size: 13px; color: #c0c7dc; line-height: 1.5; padding-left: 14px; position: relative; }
+  .compare-col li::before { content: '•'; position: absolute; left: 0; color: var(--accent); }
+
+  /* BADGE */
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 99px; margin-left: 8px; vertical-align: middle; }
+  .badge-green { background: rgba(62,207,178,0.15); color: var(--accent2); }
+  .badge-orange { background: rgba(244,160,39,0.15); color: var(--accent); }
+
+  /* NAV BETWEEN SECTIONS */
+  .section-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .snav-btn {
+    font-size: 11px; font-weight: 500; padding: 5px 13px; border-radius: 7px;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; transition: all 0.18s;
+  }
+  .snav-btn:hover { border-color: var(--accent4); color: var(--accent4); }
+  .snav-btn.active { background: var(--accent4); border-color: var(--accent4); color: white; font-weight: 600; }
+
+  /* SUB PANELS */
+  .sub-panel { display: none; }
+  .sub-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="max-w">
+
+  <header>
+    <div class="eyebrow">7th Grade · Both Classes · M-STEP Skill Station</div>
+    <h1>Brain Builder 🧠</h1>
+    <p>Four stations, all from what you've been learning this year. Work through each one — reading, social studies, vocab, and writing. Do your best. Take your time.</p>
+  </header>
+
+  <div class="progress-label" id="prog-label">Progress: 0 of 20 questions answered</div>
+  <div class="progress-bar-outer"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('ss')">🌍 Social Studies</button>
+    <button class="tab-btn" onclick="switchTab('ela')">📖 ELA Passages</button>
+    <button class="tab-btn" onclick="switchTab('vocab')">🔤 Vocabulary</button>
+    <button class="tab-btn" onclick="switchTab('writing')">✍️ Writing</button>
+    <button class="tab-btn" onclick="switchTab('tips')">🎯 Test Strategies</button>
+  </div>
+
+
+  <!-- ========================== SOCIAL STUDIES ========================== -->
+  <div id="ss" class="panel active">
+    <div class="card">
+      <div class="card-label">Station 1 — Social Studies</div>
+      <h2>World History Reading Questions</h2>
+      <p>Three passages from topics you studied this year. Read carefully, then answer every question. The activity tells you how you did after each one.</p>
+    </div>
+
+    <div class="section-nav">
+      <button class="snav-btn active" onclick="switchSub('ss','ss-geo')">🗺️ Geography</button>
+      <button class="snav-btn" onclick="switchSub('ss','ss-econ')">💰 Trade & Economics</button>
+      <button class="snav-btn" onclick="switchSub('ss','ss-neolithic')">🌾 Neolithic Revolution</button>
+      <button class="snav-btn" onclick="switchSub('ss','ss-religion')">🕌 World Religions</button>
+    </div>
+
+    <!-- SUB: GEOGRAPHY -->
+    <div id="ss-geo" class="sub-panel active">
+      <div class="passage">
+        <span class="pass-label">📍 Passage A — Geography Foundations</span>
+        <p>Geography is the study of Earth's physical features, climates, and the ways human beings interact with their environment. One of the most basic tools geographers use is the concept of hemispheres. The equator divides Earth into the Northern and Southern Hemispheres, while a meridian — an imaginary vertical line — divides Earth into the Eastern and Western Hemispheres. The United States is located in both the Northern and Western Hemispheres.</p>
+        <p>Earth is made up of seven continents: Africa, Antarctica, Asia, Australia, Europe, North America, and South America. These landmasses are surrounded and connected by five major oceans: the Pacific, Atlantic, Indian, Arctic, and Southern. Together, oceans cover nearly three-fourths of Earth's surface and play a major role in regulating climate.</p>
+        <p>Two important physical features geographers study are elevation and climate. Elevation refers to how high land sits above sea level. Higher elevations typically have cooler temperatures because air becomes thinner as altitude increases. Climate describes the average weather conditions of a place over many years — including temperature, wind patterns, and precipitation. Climate is different from weather: weather is what's happening outside today, while climate is the long-term pattern.</p>
+        <p>Understanding geography helps humans make decisions about where to build settlements, how to farm, and why certain trade routes developed. Geography shapes culture, economy, and history in ways people often don't realize.</p>
+      </div>
+
+      <div class="section-title">Questions — Geography Passage</div>
+
+      <div class="question-block" id="qblock_sg1">
+        <div class="question-text">1. According to the passage, what is the difference between <strong>weather</strong> and <strong>climate</strong>?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sg1')">A. Weather is a long-term pattern; climate is what is happening outside today.</button>
+          <button class="choice" onclick="answer(this,true,'sg1')">B. Weather is what's happening today; climate is the long-term average pattern of conditions in a place.</button>
+          <button class="choice" onclick="answer(this,false,'sg1')">C. They are the same thing — climate and weather both describe daily conditions.</button>
+          <button class="choice" onclick="answer(this,false,'sg1')">D. Climate refers only to temperature; weather includes wind and precipitation.</button>
+        </div>
+        <div class="feedback" id="fb_sg1"></div>
+      </div>
+
+      <div class="question-block" id="qblock_sg2">
+        <div class="question-text">2. Why do higher elevations tend to have <strong>cooler temperatures</strong>, according to the passage?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sg2')">A. Higher elevations are closer to the ocean, which cools the air.</button>
+          <button class="choice" onclick="answer(this,false,'sg2')">B. Mountains block sunlight from reaching high areas.</button>
+          <button class="choice" onclick="answer(this,true,'sg2')">C. Air becomes thinner as altitude increases, which causes temperatures to drop.</button>
+          <button class="choice" onclick="answer(this,false,'sg2')">D. High elevations receive more rain, which lowers the temperature.</button>
+        </div>
+        <div class="feedback" id="fb_sg2"></div>
+      </div>
+
+      <div class="question-block" id="qblock_sg3">
+        <div class="question-text">3. The author says geography helps humans make decisions about "where to build settlements, how to farm, and why certain trade routes developed." What is the author's <strong>main purpose</strong> in including this sentence?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sg3')">A. To explain what a settlement is.</button>
+          <button class="choice" onclick="answer(this,false,'sg3')">B. To compare different farming methods across the world.</button>
+          <button class="choice" onclick="answer(this,true,'sg3')">C. To show that geography has real-world importance by connecting it to human decisions and history.</button>
+          <button class="choice" onclick="answer(this,false,'sg3')">D. To convince readers to become geographers.</button>
+        </div>
+        <div class="feedback" id="fb_sg3"></div>
+      </div>
+
+      <div class="question-block" id="qblock_sg4">
+        <div class="question-text">4. What is the <strong>central idea</strong> of this passage?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sg4')">A. Earth is divided into hemispheres and has seven continents.</button>
+          <button class="choice" onclick="answer(this,false,'sg4')">B. Oceans cover most of Earth's surface and regulate climate.</button>
+          <button class="choice" onclick="answer(this,false,'sg4')">C. Elevation and climate are the two most important concepts in geography.</button>
+          <button class="choice" onclick="answer(this,true,'sg4')">D. Geography is the study of Earth's features, and understanding it helps explain how humans interact with and are shaped by their environment.</button>
+        </div>
+        <div class="feedback" id="fb_sg4"></div>
+      </div>
+    </div>
+
+    <!-- SUB: ECONOMICS -->
+    <div id="ss-econ" class="sub-panel">
+      <div class="passage">
+        <span class="pass-label">💰 Passage B — Markets & Trade</span>
+        <p>Trade is one of the oldest economic activities in human history. At its most basic, trade is the voluntary exchange of goods, services, or assets between two or more parties. When both sides of a trade agree to exchange, they each believe they are getting something of equal or greater value than what they are giving up. This voluntary nature makes trade fundamentally different from taking or stealing.</p>
+        <p>When a country produces a good and sells it to another country, that good is called an export. The country that purchases and receives the good is importing it — making it an import. For example, if the United States sends soybeans to China, soybeans are a U.S. export and a Chinese import.</p>
+        <p>Countries often specialize in producing the goods they can make most efficiently. This concept is called specialization. A country with rich farmland may specialize in agriculture; one with advanced factories may specialize in technology. Specialization leads to interdependence — when countries rely on each other because no single nation can efficiently produce everything its people need. The global economy today is built on this web of interdependence.</p>
+        <p>Understanding trade helps explain why events in one country affect people thousands of miles away. When trade between major countries slows — because of conflict, disease, or new laws — prices change, jobs shift, and everyday people feel the effects in stores and communities around the world.</p>
+      </div>
+
+      <div class="section-title">Questions — Trade Passage</div>
+
+      <div class="question-block" id="qblock_se1">
+        <div class="question-text">1. Based on the passage, what makes trade different from stealing or taking?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'se1')">A. Trade involves money; stealing does not.</button>
+          <button class="choice" onclick="answer(this,true,'se1')">B. Trade is voluntary — both sides agree to the exchange because they believe they're getting equal or greater value.</button>
+          <button class="choice" onclick="answer(this,false,'se1')">C. Trade only happens between governments; stealing happens between individuals.</button>
+          <button class="choice" onclick="answer(this,false,'se1')">D. There is no difference; all economic exchange is basically the same.</button>
+        </div>
+        <div class="feedback" id="fb_se1"></div>
+      </div>
+
+      <div class="question-block" id="qblock_se2">
+        <div class="question-text">2. If Japan sells cars to Canada, which of the following is correct?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'se2')">A. The cars are a Canadian export and a Japanese import.</button>
+          <button class="choice" onclick="answer(this,true,'se2')">B. The cars are a Japanese export and a Canadian import.</button>
+          <button class="choice" onclick="answer(this,false,'se2')">C. Both countries are exporting the cars equally.</button>
+          <button class="choice" onclick="answer(this,false,'se2')">D. Canada is the exporter because it is receiving the cars.</button>
+        </div>
+        <div class="feedback" id="fb_se2"></div>
+      </div>
+
+      <div class="question-block" id="qblock_se3">
+        <div class="question-text">3. According to the passage, why does specialization lead to <strong>interdependence</strong>?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'se3')">A. Because countries don't like to trade with each other.</button>
+          <button class="choice" onclick="answer(this,true,'se3')">B. Because no single country can efficiently produce everything its people need, so countries rely on each other for what they can't make themselves.</button>
+          <button class="choice" onclick="answer(this,false,'se3')">C. Because specialization makes countries richer and less dependent on others.</button>
+          <button class="choice" onclick="answer(this,false,'se3')">D. Because the government requires countries to trade with specific partners.</button>
+        </div>
+        <div class="feedback" id="fb_se3"></div>
+      </div>
+
+      <div class="question-block" id="qblock_se4">
+        <div class="question-text">4. The last paragraph says that when trade slows, "everyday people feel the effects in stores and communities." What <strong>inference</strong> can you make from this?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'se4')">A. Only wealthy people are affected by changes in trade.</button>
+          <button class="choice" onclick="answer(this,false,'se4')">B. Trade only matters to large corporations, not regular citizens.</button>
+          <button class="choice" onclick="answer(this,true,'se4')">C. Global trade is connected to everyday life — disruptions far away can raise prices or eliminate jobs for ordinary people.</button>
+          <button class="choice" onclick="answer(this,false,'se4')">D. Countries should stop trading with each other to protect their citizens from disruption.</button>
+        </div>
+        <div class="feedback" id="fb_se4"></div>
+      </div>
+    </div>
+
+    <!-- SUB: NEOLITHIC -->
+    <div id="ss-neolithic" class="sub-panel">
+      <div class="passage">
+        <span class="pass-label">🌾 Passage C — Neolithic Revolution</span>
+        <p>For most of human history — roughly 200,000 years — people lived as hunters and gatherers. They moved from place to place, following animal herds and finding wild plants to eat. Then, about 10,000 years ago, something changed. In multiple places around the world — the Middle East, China, and Mesoamerica among them — people began to farm. This shift is called the Neolithic Revolution, and it is considered one of the most important turning points in all of human history.</p>
+        <p>Agriculture — the planned cultivation of crops and the raising of livestock — gave people a more reliable food source. Farming also led to the domestication of animals, meaning wild animals like cattle, sheep, and pigs were tamed and bred for human use. With a stable food supply, communities could produce a surplus — extra food beyond what they immediately needed. A surplus meant not everyone had to farm; some people could specialize in other tasks like building, crafting, trading, or governing.</p>
+        <p>Surplus food also allowed populations to grow and people to stay in one place permanently. Settlements — permanent communities — replaced the nomadic lifestyle. Over time, large settlements grew into cities. With cities came complex organization: governments, written laws, division of labor, and social classes. This combination of features defines what historians call a civilization.</p>
+        <p>The Neolithic Revolution did not happen everywhere at the same time, and it brought both benefits and challenges. Farming communities were vulnerable to droughts and crop failures. Disease spread more easily in dense settlements. But the long-term effect was undeniable: farming made large-scale human society — and everything that came with it — possible.</p>
+      </div>
+
+      <div class="section-title">Questions — Neolithic Revolution Passage</div>
+
+      <div class="question-block" id="qblock_sn1">
+        <div class="question-text">1. According to the passage, what caused some people in farming communities to specialize in non-farming tasks like building or governing?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sn1')">A. Governments required people to choose specific jobs.</button>
+          <button class="choice" onclick="answer(this,true,'sn1')">B. A food surplus meant not everyone had to farm — freeing some people to do other kinds of work.</button>
+          <button class="choice" onclick="answer(this,false,'sn1')">C. Hunters and gatherers were not skilled enough to farm, so they found other jobs instead.</button>
+          <button class="choice" onclick="answer(this,false,'sn1')">D. Settlements were too crowded for everyone to farm in the same place.</button>
+        </div>
+        <div class="feedback" id="fb_sn1"></div>
+      </div>
+
+      <div class="question-block" id="qblock_sn2">
+        <div class="question-text">2. Which of the following BEST defines a <strong>civilization</strong> as described in the passage?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sn2')">A. Any group of people who live in the same place.</button>
+          <button class="choice" onclick="answer(this,false,'sn2')">B. A farming community that produces extra food.</button>
+          <button class="choice" onclick="answer(this,true,'sn2')">C. A complex society with cities, governments, written laws, division of labor, and social classes.</button>
+          <button class="choice" onclick="answer(this,false,'sn2')">D. A group of nomads who travel together and share resources.</button>
+        </div>
+        <div class="feedback" id="fb_sn2"></div>
+      </div>
+
+      <div class="question-block" id="qblock_sn3">
+        <div class="question-text">3. The passage presents both benefits and challenges of the Neolithic Revolution. Which of the following was listed as a <strong>challenge</strong>?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sn3')">A. Farming gave people too much food to store.</button>
+          <button class="choice" onclick="answer(this,false,'sn3')">B. People could no longer specialize in different jobs.</button>
+          <button class="choice" onclick="answer(this,true,'sn3')">C. Dense settlements made it easier for disease to spread, and farming communities were vulnerable to droughts and crop failures.</button>
+          <button class="choice" onclick="answer(this,false,'sn3')">D. Writing and laws made life too complicated for most people.</button>
+        </div>
+        <div class="feedback" id="fb_sn3"></div>
+      </div>
+
+      <div class="question-block" id="qblock_sn4">
+        <div class="question-text">4. What conclusion can you draw about the relationship between <strong>agriculture</strong> and <strong>civilization</strong>?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sn4')">A. Civilizations developed despite farming, not because of it.</button>
+          <button class="choice" onclick="answer(this,true,'sn4')">B. Agriculture made civilization possible by creating surplus food, stable settlements, and specialized roles — which together allowed complex society to form.</button>
+          <button class="choice" onclick="answer(this,false,'sn4')">C. Civilization existed long before farming and is unrelated to the Neolithic Revolution.</button>
+          <button class="choice" onclick="answer(this,false,'sn4')">D. Farming replaced civilization — people were better off as hunters and gatherers.</button>
+        </div>
+        <div class="feedback" id="fb_sn4"></div>
+      </div>
+    </div>
+
+    <!-- SUB: RELIGION -->
+    <div id="ss-religion" class="sub-panel">
+      <div class="passage">
+        <span class="pass-label">🕌 Passage D — Judaism, Christianity & Islam</span>
+        <p>Judaism, Christianity, and Islam are the world's three major monotheistic religions — meaning followers of each believe in one God. All three originated in the Middle East and share important historical and spiritual connections, yet each developed its own distinct beliefs, practices, and sacred texts.</p>
+        <p>Judaism is the oldest of the three. Its central religious text is the Torah, which contains the laws and teachings given to the Jewish people, according to their tradition, by God. Judaism emphasizes a covenant — a special agreement — between God and the Jewish people. Key beliefs include justice, study of sacred texts, and following God's commandments.</p>
+        <p>Christianity grew out of Judaism in the first century CE. Christians believe that Jesus of Nazareth is the Son of God and the Messiah — a savior promised in the Hebrew scriptures. The Christian sacred text is the Bible, which includes the Old Testament (shared with Hebrew scripture) and the New Testament, which describes the life and teachings of Jesus.</p>
+        <p>Islam was founded in the 7th century CE by the Prophet Muhammad in what is now Saudi Arabia. Muslims — followers of Islam — believe that Muhammad received revelations from God (called Allah in Arabic) and recorded them in the Qur'an. In Islam, Muhammad is considered the final prophet in a long line that includes figures like Abraham, Moses, and Jesus. The Five Pillars of Islam — including prayer five times daily and fasting during Ramadan — guide Muslim practice.</p>
+        <p>Despite their differences, all three religions share core values like compassion, justice, and care for the poor. Their histories have been deeply intertwined — sometimes peacefully, sometimes in conflict — and together they have shaped the laws, art, architecture, and culture of much of the world.</p>
+      </div>
+
+      <div class="section-title">Questions — World Religions Passage</div>
+
+      <div class="question-block" id="qblock_sr1">
+        <div class="question-text">1. What does <strong>monotheistic</strong> mean, based on how the word is used in the first paragraph?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sr1')">A. Believing in many gods.</button>
+          <button class="choice" onclick="answer(this,true,'sr1')">B. Believing in one God.</button>
+          <button class="choice" onclick="answer(this,false,'sr1')">C. Having no religious beliefs.</button>
+          <button class="choice" onclick="answer(this,false,'sr1')">D. Originating in the Middle East.</button>
+        </div>
+        <div class="feedback" id="fb_sr1"></div>
+      </div>
+
+      <div class="question-block" id="qblock_sr2">
+        <div class="question-text">2. According to the passage, what do Judaism, Christianity, and Islam have in <strong>common</strong>?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sr2')">A. They all use the Qur'an as their sacred text.</button>
+          <button class="choice" onclick="answer(this,false,'sr2')">B. They all believe Jesus is the Son of God.</button>
+          <button class="choice" onclick="answer(this,true,'sr2')">C. They all originated in the Middle East, believe in one God, and share core values like compassion and justice.</button>
+          <button class="choice" onclick="answer(this,false,'sr2')">D. They were all founded in the same century.</button>
+        </div>
+        <div class="feedback" id="fb_sr2"></div>
+      </div>
+
+      <div class="question-block" id="qblock_sr3">
+        <div class="question-text">3. The author says the histories of the three religions have been "sometimes peacefully, sometimes in conflict" intertwined. What is the author's purpose in including this detail?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sr3')">A. To argue that the religions should stop conflicting with each other.</button>
+          <button class="choice" onclick="answer(this,false,'sr3')">B. To prove that one religion is better than the others.</button>
+          <button class="choice" onclick="answer(this,true,'sr3')">C. To give a balanced, honest picture of how these religions have related throughout history — not pretending it was always peaceful or always conflict.</button>
+          <button class="choice" onclick="answer(this,false,'sr3')">D. To confuse the reader about the similarities between the religions.</button>
+        </div>
+        <div class="feedback" id="fb_sr3"></div>
+      </div>
+
+      <div class="question-block" id="qblock_sr4">
+        <div class="question-text">4. Which detail from the passage BEST supports the idea that Islam is connected to Judaism and Christianity, not completely separate from them?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'sr4')">A. "Islam was founded in the 7th century CE by the Prophet Muhammad."</button>
+          <button class="choice" onclick="answer(this,false,'sr4')">B. "Muslims believe that Muhammad received revelations from God and recorded them in the Qur'an."</button>
+          <button class="choice" onclick="answer(this,true,'sr4')">C. "In Islam, Muhammad is considered the final prophet in a long line that includes figures like Abraham, Moses, and Jesus."</button>
+          <button class="choice" onclick="answer(this,false,'sr4')">D. "The Five Pillars of Islam include prayer five times daily and fasting during Ramadan."</button>
+        </div>
+        <div class="feedback" id="fb_sr4"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================== ELA PASSAGES ========================== -->
+  <div id="ela" class="panel">
+    <div class="card">
+      <div class="card-label">Station 2 — ELA Skills</div>
+      <h2>Reading Skills Practice</h2>
+      <p>These questions target the exact skills on your 45-Day Reading Plan: Main Idea & Details (RI.7.2, RI.7.1), Context Clues (RI.7.4, L.7.4), and Author's Craft. Read carefully and support every answer with evidence.</p>
+    </div>
+
+    <div class="section-nav">
+      <button class="snav-btn active" onclick="switchSub('ela','ela-mainidea')">Main Idea</button>
+      <button class="snav-btn" onclick="switchSub('ela','ela-context')">Context Clues</button>
+      <button class="snav-btn" onclick="switchSub('ela','ela-author')">Author's Craft</button>
+    </div>
+
+    <!-- SUB: MAIN IDEA -->
+    <div id="ela-mainidea" class="sub-panel active">
+      <div class="passage">
+        <span class="pass-label">📄 Passage — River Civilizations & the Nile</span>
+        <p>Without the Nile River, ancient Egyptian civilization would likely never have existed. Every year, the Nile flooded its banks, depositing rich, dark soil called silt across the surrounding land. This annual flooding made the soil along the Nile some of the most fertile on Earth — perfect for growing crops. In a region surrounded by harsh desert, the Nile was a lifeline.</p>
+        <p>Egyptian farmers developed irrigation systems — networks of canals and ditches — to move water from the river to their fields. This technology allowed them to farm not just during flood season but year-round, dramatically increasing how much food they could produce. The food surplus that resulted supported a large population and allowed Egyptians to build one of the ancient world's most powerful civilizations.</p>
+        <p>The Nile also served as Egypt's main highway. Goods, people, and ideas traveled up and down the river, connecting communities that might otherwise have been isolated. The predictable flow of the Nile — it flooded at almost exactly the same time each year — helped Egyptians develop one of the first calendars in history, dividing the year into three seasons based on the river's cycle.</p>
+        <p>Historians sometimes use the phrase "Egypt is the gift of the Nile," first written by the ancient Greek historian Herodotus. This idea captures something essential: the river did not just support Egyptian civilization — it shaped it, defined it, and made it possible in the first place.</p>
+      </div>
+
+      <div class="section-title">Main Idea & Supporting Details (RI.7.2 / RI.7.1)</div>
+
+      <div class="question-block" id="qblock_em1">
+        <div class="question-text">1. Which of the following BEST states the <strong>central idea</strong> of this passage? <span style="color:var(--muted);font-size:12px;">(RI.7.2)</span></div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'em1')">A. The Nile River flooded every year and deposited dark soil called silt.</button>
+          <button class="choice" onclick="answer(this,false,'em1')">B. Egyptian farmers were skilled at building irrigation systems.</button>
+          <button class="choice" onclick="answer(this,true,'em1')">C. The Nile River was essential to ancient Egyptian civilization — shaping its agriculture, economy, culture, and identity in ways that made Egyptian society possible.</button>
+          <button class="choice" onclick="answer(this,false,'em1')">D. Herodotus was an ancient Greek historian who studied Egyptian history.</button>
+        </div>
+        <div class="feedback" id="fb_em1"></div>
+      </div>
+
+      <div class="question-block" id="qblock_em2">
+        <div class="question-text">2. Which detail BEST supports the idea that the Nile allowed Egyptians to farm <strong>more food</strong> than they otherwise could? <span style="color:var(--muted);font-size:12px;">(RI.7.1)</span></div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'em2')">A. "The predictable flow of the Nile helped Egyptians develop one of the first calendars in history."</button>
+          <button class="choice" onclick="answer(this,false,'em2')">B. "Egypt is surrounded by harsh desert."</button>
+          <button class="choice" onclick="answer(this,true,'em2')">C. "Irrigation systems allowed Egyptians to farm not just during flood season but year-round, dramatically increasing how much food they could produce."</button>
+          <button class="choice" onclick="answer(this,false,'em2')">D. "The annual flooding made the soil along the Nile some of the most fertile on Earth."</button>
+        </div>
+        <div class="feedback" id="fb_em2"></div>
+      </div>
+
+      <div class="question-block" id="qblock_em3">
+        <div class="question-text">3. The author says the Nile served as "Egypt's main highway." This is an example of a <strong>figurative comparison</strong>. What does it mean? <span style="color:var(--muted);font-size:12px;">(RI.7.4)</span></div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'em3')">A. The Nile was paved and used by Egyptian chariots and carts.</button>
+          <button class="choice" onclick="answer(this,false,'em3')">B. The Nile was wider than any road Egyptians had built.</button>
+          <button class="choice" onclick="answer(this,true,'em3')">C. The Nile functioned like a major road — the primary route for moving people, goods, and ideas across Egyptian civilization.</button>
+          <button class="choice" onclick="answer(this,false,'em3')">D. The highway runs alongside the Nile in present-day Egypt.</button>
+        </div>
+        <div class="feedback" id="fb_em3"></div>
+      </div>
+
+      <div class="question-block" id="qblock_em4">
+        <div class="question-text">4. Read this sentence: <em>"The river did not just support Egyptian civilization — it shaped it, defined it, and made it possible in the first place."</em> What technique is the author using, and why? <span style="color:var(--muted);font-size:12px;">(RI.7.6)</span></div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'em4')">A. Repetition — the author is just filling space at the end of the passage.</button>
+          <button class="choice" onclick="answer(this,true,'em4')">B. Emphasis through listing — by stacking three verbs ("shaped," "defined," "made possible"), the author drives home how deeply the Nile mattered, not just somewhat but fundamentally.</button>
+          <button class="choice" onclick="answer(this,false,'em4')">C. The author is quoting Herodotus to end the passage.</button>
+          <button class="choice" onclick="answer(this,false,'em4')">D. The author is admitting they aren't sure whether the Nile was actually important.</button>
+        </div>
+        <div class="feedback" id="fb_em4"></div>
+      </div>
+    </div>
+
+    <!-- SUB: CONTEXT CLUES -->
+    <div id="ela-context" class="sub-panel">
+      <div class="passage">
+        <span class="pass-label">📄 Passage — Cultural Diffusion</span>
+        <p>Culture is not fixed. It changes, spreads, and evolves as people come into contact with each other. The process by which cultural ideas, customs, and practices spread from one group to another is called cultural diffusion. Diffusion can happen through trade, migration, conquest, or even just communication between neighboring communities.</p>
+        <p>Throughout history, the Silk Road — a network of trade routes connecting China, Central Asia, the Middle East, and Europe — served as one of the most powerful channels for cultural diffusion. Merchants didn't just carry silk and spices across thousands of miles. They also brought religions, languages, art styles, technologies, and ideas. Buddhism spread from India into China along these routes. Mathematics and astronomy traveled from the Arab world into Europe. Paper and printing technology moved westward from China.</p>
+        <p>Diffusion doesn't mean that one culture completely replaces another. Often, groups selectively adopt elements from outside cultures while keeping their own traditions. A community might accept new farming techniques from a neighboring group while retaining its own language, religious practices, and festivals. This blending creates new, hybrid forms of culture that are neither purely original nor purely borrowed.</p>
+        <p>Today, cultural diffusion is faster than at any point in history. Global travel, the internet, and social media allow ideas, music, fashion, and food to spread around the world almost instantly. Some people celebrate this as a sign of connection; others worry it threatens the preservation of unique local traditions. Either way, diffusion continues — as it always has.</p>
+      </div>
+
+      <div class="section-title">Context Clues Practice (L.7.4 / RI.7.4) — Target 10</div>
+
+      <div class="question-block" id="qblock_ec1">
+        <div class="question-text">1. <strong>Context clue:</strong> Read the sentence — <em>"The process by which cultural ideas, customs, and practices spread from one group to another is called cultural diffusion."</em><br><br>Based on this context, what does <strong>diffusion</strong> mean?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'ec1')">A. The destruction or loss of cultural practices over time.</button>
+          <button class="choice" onclick="answer(this,true,'ec1')">B. The spreading of something — in this case, cultural ideas and customs — from one group or place to another.</button>
+          <button class="choice" onclick="answer(this,false,'ec1')">C. The process of creating an entirely new culture from scratch.</button>
+          <button class="choice" onclick="answer(this,false,'ec1')">D. A type of trade route used in ancient times.</button>
+        </div>
+        <div class="feedback" id="fb_ec1"></div>
+      </div>
+
+      <div class="question-block" id="qblock_ec2">
+        <div class="question-text">2. The passage says groups often "selectively adopt elements from outside cultures." Based on the rest of the paragraph, what does <strong>selectively adopt</strong> mean?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'ec2')">A. To reject everything from outside your culture.</button>
+          <button class="choice" onclick="answer(this,true,'ec2')">B. To choose only certain parts of another culture to take in, while keeping your own traditions.</button>
+          <button class="choice" onclick="answer(this,false,'ec2')">C. To copy another culture completely, replacing your own.</button>
+          <button class="choice" onclick="answer(this,false,'ec2')">D. To study another culture without actually changing anything about your own.</button>
+        </div>
+        <div class="feedback" id="fb_ec2"></div>
+      </div>
+
+      <div class="question-block" id="qblock_ec3">
+        <div class="question-text">3. The author calls the Silk Road "one of the most powerful channels for cultural diffusion." The word <strong>channel</strong> in this context most likely means:</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'ec3')">A. A TV station or broadcast network.</button>
+          <button class="choice" onclick="answer(this,false,'ec3')">B. A river or body of water.</button>
+          <button class="choice" onclick="answer(this,true,'ec3')">C. A means or pathway through which something moves or spreads.</button>
+          <button class="choice" onclick="answer(this,false,'ec3')">D. A type of marketplace where goods are bought and sold.</button>
+        </div>
+        <div class="feedback" id="fb_ec3"></div>
+      </div>
+
+      <div class="question-block" id="qblock_ec4">
+        <div class="question-text">4. The passage says blending creates "hybrid forms of culture that are neither purely original nor purely borrowed." The word <strong>hybrid</strong> most likely means:</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'ec4')">A. Something that is completely original and unchanged.</button>
+          <button class="choice" onclick="answer(this,false,'ec4')">B. Something old that has been forgotten.</button>
+          <button class="choice" onclick="answer(this,true,'ec4')">C. Something that combines elements from two or more different sources — a mix.</button>
+          <button class="choice" onclick="answer(this,false,'ec4')">D. Something that has been destroyed or lost over time.</button>
+        </div>
+        <div class="feedback" id="fb_ec4"></div>
+      </div>
+    </div>
+
+    <!-- SUB: AUTHOR'S CRAFT -->
+    <div id="ela-author" class="sub-panel">
+      <div class="passage">
+        <span class="pass-label">📄 Passage — Hinduism & Buddhism</span>
+        <p>Two of the world's oldest and most influential religions — Hinduism and Buddhism — both originated in ancient India. They share some common ideas but offer very different paths to understanding the meaning of life and how to live it well.</p>
+        <p>Hinduism is one of the oldest religions in the world, with roots going back more than 4,000 years. It is a diverse tradition with many beliefs and practices, but a few concepts appear across most forms of Hinduism. Dharma refers to a person's moral duty — the right way to live according to one's role in society. Karma is the idea that every action has consequences: good actions lead to good outcomes, either in this life or a future one. Reincarnation — the belief that the soul is reborn into a new body after death — is tied to karma. The goal of Hindu practice is eventually to achieve moksha: liberation from the cycle of rebirth.</p>
+        <p>Buddhism was founded in the 5th century BCE by Siddhartha Gautama, a prince from northern India who gave up his wealth to search for the cause of human suffering. After years of meditation, he reached a state of enlightenment and became known as the Buddha — "the Awakened One." The Buddha taught that suffering comes from desire and attachment, and that the path to ending suffering is the Eightfold Path: a set of guidelines for ethical living, mental discipline, and wisdom. The goal in Buddhism is to reach nirvana — a state of peace and freedom from the cycle of rebirth.</p>
+        <p>Both religions shaped art, literature, government, and daily life across Asia for thousands of years. Their ideas about karma, reincarnation, and the search for inner peace continue to influence people around the world today.</p>
+      </div>
+
+      <div class="section-title">Author's Craft & Inference (RI.7.6 / RI.7.1)</div>
+
+      <div class="question-block" id="qblock_ea1">
+        <div class="question-text">1. The author describes the Buddha as a "prince from northern India who gave up his wealth to search for the cause of human suffering." What can you <strong>infer</strong> about the Buddha from this detail?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'ea1')">A. The Buddha was poor and could not afford to live as a prince.</button>
+          <button class="choice" onclick="answer(this,false,'ea1')">B. The Buddha rejected Buddhism after he became enlightened.</button>
+          <button class="choice" onclick="answer(this,true,'ea1')">C. The Buddha was motivated by something deeper than material comfort — he was willing to sacrifice wealth in pursuit of truth and understanding.</button>
+          <button class="choice" onclick="answer(this,false,'ea1')">D. The Buddha believed that wealth was the source of all happiness.</button>
+        </div>
+        <div class="feedback" id="fb_ea1"></div>
+      </div>
+
+      <div class="question-block" id="qblock_ea2">
+        <div class="question-text">2. The author explains both Hinduism and Buddhism in the same passage. What is the author's MOST LIKELY purpose for organizing the information this way?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'ea2')">A. To prove that Hinduism is older and therefore better than Buddhism.</button>
+          <button class="choice" onclick="answer(this,true,'ea2')">B. To help readers see how two related but distinct religions compare — understanding similarities and differences together rather than separately.</button>
+          <button class="choice" onclick="answer(this,false,'ea2')">C. To show that both religions are exactly the same.</button>
+          <button class="choice" onclick="answer(this,false,'ea2')">D. To argue that people should practice one of these religions.</button>
+        </div>
+        <div class="feedback" id="fb_ea2"></div>
+      </div>
+
+      <div class="question-block" id="qblock_ea3">
+        <div class="question-text">3. Both Hinduism and Buddhism mention a goal related to <strong>escaping the cycle of rebirth</strong>. What are the two different terms used in each religion?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'ea3')">A. Karma (Hinduism) and Dharma (Buddhism).</button>
+          <button class="choice" onclick="answer(this,true,'ea3')">B. Moksha (Hinduism) and Nirvana (Buddhism).</button>
+          <button class="choice" onclick="answer(this,false,'ea3')">C. Reincarnation (Hinduism) and the Eightfold Path (Buddhism).</button>
+          <button class="choice" onclick="answer(this,false,'ea3')">D. Enlightenment (Hinduism) and Karma (Buddhism).</button>
+        </div>
+        <div class="feedback" id="fb_ea3"></div>
+      </div>
+
+      <div class="question-block" id="qblock_ea4">
+        <div class="question-text">4. The last paragraph says both religions "continue to influence people around the world today." What is the author's purpose in ending the passage this way?</div>
+        <div class="choices">
+          <button class="choice" onclick="answer(this,false,'ea4')">A. To suggest that students should practice Hinduism or Buddhism.</button>
+          <button class="choice" onclick="answer(this,false,'ea4')">B. To warn that these religions are spreading too fast.</button>
+          <button class="choice" onclick="answer(this,true,'ea4')">C. To connect ancient history to the present, showing that what students are learning about is still relevant — not just old information.</button>
+          <button class="choice" onclick="answer(this,false,'ea4')">D. To admit the author doesn't know much about what happened after ancient times.</button>
+        </div>
+        <div class="feedback" id="fb_ea4"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================== VOCABULARY ========================== -->
+  <div id="vocab" class="panel">
+    <div class="card">
+      <div class="card-label">Station 3 — Vocabulary</div>
+      <h2>Key Terms from This Year</h2>
+      <p>Each word below comes from your Social Studies slide decks or ELA skills plan. Read the sentence, figure out the meaning from context, then reveal the definition to check yourself.</p>
+    </div>
+
+    <div class="section-title">Social Studies Terms</div>
+
+    <div class="vocab-word">
+      <div class="word">irrigation</div>
+      <div class="pos">noun · River Civilizations</div>
+      <div class="context">"Egyptian farmers built elaborate irrigation systems — networks of canals and ditches — to carry Nile water to their fields, allowing them to grow crops even during dry months when the river was low."</div>
+      <button class="reveal-btn" onclick="revealDef(this)">Reveal Definition</button>
+      <div class="definition">The artificial supply of water to farmland using channels, ditches, or pipes. Irrigation allowed ancient civilizations to farm in dry areas near rivers and dramatically increased food production. 🔑 Key connection: without irrigation, the food surplus that built civilizations like Egypt would not have been possible.</div>
+    </div>
+
+    <div class="vocab-word">
+      <div class="word">domestication</div>
+      <div class="pos">noun · Neolithic Revolution</div>
+      <div class="context">"The domestication of animals — taming wild cattle, sheep, and pigs and breeding them for human use — was one of the Neolithic Revolution's most important developments."</div>
+      <button class="reveal-btn" onclick="revealDef(this)">Reveal Definition</button>
+      <div class="definition">The process of taming wild animals and plants for human use. Domesticated animals can be used for food, labor (like pulling plows), or materials (like wool). Domestication helped make settled farming communities possible. Contrast: wild animals are not domesticated.</div>
+    </div>
+
+    <div class="vocab-word">
+      <div class="word">monotheism</div>
+      <div class="pos">noun · World Religions</div>
+      <div class="context">"Judaism, Christianity, and Islam are all monotheistic faiths — unlike ancient Roman or Greek religion, which involved worship of many gods."</div>
+      <button class="reveal-btn" onclick="revealDef(this)">Reveal Definition</button>
+      <div class="definition">The belief in one God. (Roots: mono = one; theism = belief in god.) Compare to polytheism = belief in many gods. All three Abrahamic religions are monotheistic.</div>
+    </div>
+
+    <div class="vocab-word">
+      <div class="word">interdependence</div>
+      <div class="pos">noun · Markets & Trade</div>
+      <div class="context">"Because no country can produce everything its citizens need, the global economy runs on interdependence — countries relying on each other through import and export relationships."</div>
+      <button class="reveal-btn" onclick="revealDef(this)">Reveal Definition</button>
+      <div class="definition">The dependence of two or more people, groups, or nations on each other. In economics, countries are interdependent when each relies on the others for goods or services it cannot efficiently produce on its own. Today's global economy is a web of interdependence.</div>
+    </div>
+
+    <div class="vocab-word">
+      <div class="word">surplus</div>
+      <div class="pos">noun · Neolithic Revolution</div>
+      <div class="context">"For the first time in human history, farming communities could produce a surplus — more food than they immediately needed — which freed some people to take on other roles in society."</div>
+      <button class="reveal-btn" onclick="revealDef(this)">Reveal Definition</button>
+      <div class="definition">An amount that is more than what is needed. A food surplus means a community has extra food beyond what it consumes right away. Surplus → specialization → civilization. That's the chain the Neolithic Revolution set in motion.</div>
+    </div>
+
+    <div class="section-title" style="margin-top:20px;">ELA / Roots & Affixes Terms</div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-label">Week 13–14 Focus: Greek & Latin Roots</div>
+      <table class="roots-table">
+        <thead>
+          <tr><th>Root / Affix</th><th>Meaning</th><th>Example Words</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>mono-</td><td>one</td><td>monotheism, monologue, monotone</td></tr>
+          <tr><td>poly-</td><td>many</td><td>polytheism, polygon, polynomial</td></tr>
+          <tr><td>geo-</td><td>earth</td><td>geography, geology, geometry</td></tr>
+          <tr><td>agri-</td><td>field / land</td><td>agriculture, agrarian</td></tr>
+          <tr><td>inter-</td><td>between / among</td><td>interdependence, international, interact</td></tr>
+          <tr><td>-ism</td><td>belief / doctrine</td><td>monotheism, Buddhism, capitalism</td></tr>
+          <tr><td>-tion / -sion</td><td>act or process of</td><td>domestication, diffusion, civilization</td></tr>
+          <tr><td>sur-</td><td>over / above / extra</td><td>surplus, surface, surpass</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="vocab-word">
+      <div class="word">reincarnation</div>
+      <div class="pos">noun · Hinduism & Buddhism</div>
+      <div class="context">"Both Hinduism and Buddhism include the belief in reincarnation — the idea that after a person dies, their soul is reborn into a new body, and this cycle continues until the soul reaches liberation."</div>
+      <button class="reveal-btn" onclick="revealDef(this)">Reveal Definition</button>
+      <div class="definition">The rebirth of a soul in a new body after death. From Latin: re- (again) + incarnare (to make flesh). In Hinduism, the goal is to break this cycle and achieve moksha. In Buddhism, the goal is nirvana. Key: karma determines the conditions of one's next life.</div>
+    </div>
+
+    <div class="vocab-word">
+      <div class="word">nirvana</div>
+      <div class="pos">noun · Buddhism</div>
+      <div class="context">"The Buddha taught that through following the Eightfold Path — guidelines for ethical and mindful living — a person could eventually achieve nirvana, the ultimate state of peace and freedom from suffering."</div>
+      <button class="reveal-btn" onclick="revealDef(this)">Reveal Definition</button>
+      <div class="definition">In Buddhism, nirvana is the ultimate goal: a state of peace, freedom from desire and suffering, and liberation from the cycle of rebirth. The word comes from Sanskrit meaning "blowing out" — like extinguishing a flame of desire.</div>
+    </div>
+  </div>
+
+
+  <!-- ========================== WRITING ========================== -->
+  <div id="writing" class="panel">
+    <div class="card">
+      <div class="card-label">Station 4 — Writing Practice</div>
+      <h2>Constructed Response</h2>
+      <p>Pick ONE prompt. Write a strong, focused paragraph response. Use a clear claim, at least one specific piece of evidence from what you've learned this year, and explain your thinking. Aim for at least 6–8 sentences.</p>
+    </div>
+
+    <div class="section-title">Choose Your Prompt</div>
+
+    <div class="prompt-box">
+      <span class="scenario">🌾 Prompt A — Neolithic Revolution (Social Studies + Main Idea)</span>
+      <p><strong>Explain how the Neolithic Revolution led to the development of civilization.</strong> Use at least THREE specific details from what you've studied: agriculture, domestication, surplus, settlements, and/or specialization. End with a sentence explaining why this was such an important turning point in human history.</p>
+    </div>
+
+    <div class="prompt-box">
+      <span class="scenario">🌍 Prompt B — Trade & Interdependence (Social Studies + Inference)</span>
+      <p><strong>Using what you've learned about trade, explain why interdependence is both a strength and a risk for countries.</strong> Give one example of how interdependence helps countries and one example of how it could create problems. Support your answer with specific terms: import, export, specialization, and/or interdependence.</p>
+    </div>
+
+    <div class="prompt-box">
+      <span class="scenario">📖 Prompt C — Two Texts Comparison (ELA RI.7.2)</span>
+      <p><strong>Compare what you read about Hinduism and Buddhism.</strong> What is one important way they are similar and one important way they are different? State your central idea clearly at the beginning, provide specific evidence for each point, and end with a sentence about why understanding both religions matters.</p>
+    </div>
+
+    <div class="prompt-box">
+      <span class="scenario">💭 Prompt D — Author's Purpose (ELA RI.7.6)</span>
+      <p><strong>Think of a Social Studies passage or article you read this year. What was the author's central idea, and how did they use specific details to support it?</strong> Name the text, state the central idea in your own words, and give at least two details the author used as evidence. Then explain how those details supported the main point.</p>
+    </div>
+
+    <textarea id="writing-box" placeholder="Type your response here. Start with your claim, then add evidence, then explain your thinking. Don't worry about being perfect — focus on being clear and specific." oninput="updateWordCount()"></textarea>
+    <div class="word-count" id="wc">0 words</div>
+
+    <div class="section-title" style="margin-top:18px;">Self-Edit Checklist</div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">Before you're done, confirm your response has each of these:</p>
+    <div class="checklist">
+      <label class="check-item" id="ci1"><input type="checkbox" onchange="checkItem(this,'ci1')"> ✦ <strong style="margin-left:4px;">Topic sentence (claim)</strong> — I stated my main idea clearly in the first sentence.</label>
+      <label class="check-item" id="ci2"><input type="checkbox" onchange="checkItem(this,'ci2')"> ✦ <strong style="margin-left:4px;">Evidence</strong> — I used at least 2 specific details, facts, or examples from what I've studied.</label>
+      <label class="check-item" id="ci3"><input type="checkbox" onchange="checkItem(this,'ci3')"> ✦ <strong style="margin-left:4px;">Explanation</strong> — I explained HOW each piece of evidence supports my claim (not just listed it).</label>
+      <label class="check-item" id="ci4"><input type="checkbox" onchange="checkItem(this,'ci4')"> ✦ <strong style="margin-left:4px;">Vocabulary</strong> — I used at least 2 key terms from class (correctly).</label>
+      <label class="check-item" id="ci5"><input type="checkbox" onchange="checkItem(this,'ci5')"> ✦ <strong style="margin-left:4px;">Closing sentence</strong> — I ended with a sentence that wraps up or zooms out my thinking.</label>
+      <label class="check-item" id="ci6"><input type="checkbox" onchange="checkItem(this,'ci6')"> ✦ <strong style="margin-left:4px;">Length</strong> — My response is at least 6 sentences long.</label>
+    </div>
+  </div>
+
+
+  <!-- ========================== TEST STRATEGIES ========================== -->
+  <div id="tips" class="panel">
+    <div class="card">
+      <div class="card-label">Station 5 — Test Strategies</div>
+      <h2>M-STEP Moves That Actually Work 🎯</h2>
+      <p>These are not tricks. They are habits — things skilled readers do automatically that you can practice right now.</p>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">📌</div>
+      <div class="tip-content">
+        <strong>Read the question BEFORE the passage.</strong>
+        <p>Knowing what you're hunting for helps your brain spot it faster. You're reading with purpose — not just to get through it. If a question asks about the central idea, you'll automatically track the big picture as you read. If it asks about a specific detail, you'll slow down when you see that part.</p>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">✂️</div>
+      <div class="tip-content">
+        <strong>Eliminate first. Don't guess.</strong>
+        <p>On a 4-choice question, you can almost always cut at least one answer immediately — it's off-topic, too extreme, or just wrong. Cut it. Then look at what's left. Choices that use absolute words like "always," "never," "only," or "completely" are often wrong — be suspicious of them.</p>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">🔍</div>
+      <div class="tip-content">
+        <strong>Central Idea ≠ Topic. Ever.</strong>
+        <p>The topic is just a label: "the Nile" or "Hinduism." The central idea is a complete thought the author wants you to walk away with: "The Nile River shaped every aspect of ancient Egyptian civilization." If your central idea answer is just a noun or phrase — not a full sentence — it's probably the topic, not the central idea. Keep asking: what is the author SAYING about this topic?</p>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">📍</div>
+      <div class="tip-content">
+        <strong>Point to the evidence. Every time.</strong>
+        <p>For any question about what the passage says, find the actual sentence that proves your answer before you click. If you can't point to it, your answer might be something you already knew or assumed — not what the text actually says. RI.7.1 says: cite evidence. Do it literally.</p>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">🧩</div>
+      <div class="tip-content">
+        <strong>Context clues: 4 types to know.</strong>
+        <p><strong>Definition:</strong> "X — which means Y" <br><strong>Synonym:</strong> another word near it that means the same thing <br><strong>Antonym:</strong> a contrast word that helps you figure out the opposite <br><strong>Example:</strong> examples listed around the word help define it <br><br>In the test, you will ALWAYS have enough clues in the sentence or paragraph. Slow down. Look around the word.</p>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">💬</div>
+      <div class="tip-content">
+        <strong>Constructed Response Formula: Claim → Evidence → Explain → Close</strong>
+        <p>Every strong short answer follows this pattern. State your point. Give a specific example or quote. Explain how it proves your point. Close with a sentence that wraps it up. You can remember it as: C-E-E-C. Don't just quote — explain why the quote matters. That's what separates a 1-point answer from a 3-point one.</p>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">⏱️</div>
+      <div class="tip-content">
+        <strong>Flag and keep moving.</strong>
+        <p>If a question stumps you, write something reasonable, mark it mentally, and keep going. Easy questions are worth the same as hard ones. Never sacrifice three easy questions trying to perfect one hard one. Answer everything — a smart guess beats a blank.</p>
+      </div>
+    </div>
+
+    <div class="card" style="background:#1a2035;border-color:#2a3060;margin-top:6px;">
+      <div class="card-label" style="color:var(--accent);">Apply It Right Now</div>
+      <h2 style="font-size:15px;">Quick Reflection — Don't Skip This</h2>
+      <p style="margin-bottom:14px;">Think about the reading questions you just answered in Stations 1 or 2. Then answer these in your head:</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="padding:10px 14px;background:#111624;border-radius:8px;font-size:13px;color:#c0c7dc;">1. Did I go BACK to the text to find evidence, or did I answer from memory? Which strategy helped more?</div>
+        <div style="padding:10px 14px;background:#111624;border-radius:8px;font-size:13px;color:#c0c7dc;">2. For the central idea questions — did I pick a topic word, or did I find a full-sentence answer that says what the author is CLAIMING?</div>
+        <div style="padding:10px 14px;background:#111624;border-radius:8px;font-size:13px;color:#c0c7dc;">3. Which station was hardest? What made it hard? What would you do differently on a test?</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let totalAnswered = 0;
+  const totalQuestions = 20;
+  const answered = {};
+
+  function updateProgress() {
+    const pct = (totalAnswered / totalQuestions) * 100;
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = `Progress: ${totalAnswered} of ${totalQuestions} questions answered`;
+  }
+
+  function answer(btn, isCorrect, key) {
+    if (answered[key]) return;
+    answered[key] = true;
+    totalAnswered++;
+    updateProgress();
+
+    const block = btn.closest('.question-block');
+    const choices = block.querySelectorAll('.choice');
+    choices.forEach(c => { c.disabled = true; c.style.cursor = 'default'; });
+
+    const fb = block.querySelector('.feedback');
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.className = 'feedback show correct';
+      fb.innerHTML = '✓ Correct! ' + getExplanation(key, true);
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'feedback show wrong';
+      fb.innerHTML = '✗ Not quite. ' + getExplanation(key, false);
+      choices.forEach(c => {
+        if (c.getAttribute('onclick') && c.getAttribute('onclick').includes('true,')) c.classList.add('correct');
+      });
+    }
+  }
+
+  const explanations = {
+    sg1: [
+      "Exactly right. Weather = daily conditions; climate = long-term average. The passage makes this distinction clearly in paragraph 3.",
+      "Re-read paragraph 3: 'weather is what's happening outside today, while climate is the long-term pattern.' The passage defines both precisely — the key is long-term vs. short-term."
+    ],
+    sg2: [
+      "The passage says 'air becomes thinner as altitude increases,' which causes temperatures to drop. This is the key physical geography concept.",
+      "Look back at paragraph 3. The passage gives a specific reason: thinner air. Ocean, sunlight blocking, and rain are not what the passage says."
+    ],
+    sg3: [
+      "By listing real human decisions shaped by geography, the author makes the point that geography isn't abstract — it has direct, practical importance for how civilizations developed.",
+      "Authors don't include details randomly. Ask: what point is this sentence proving? It's supporting the idea that geography MATTERS — it connects to human choices."
+    ],
+    sg4: [
+      "The central idea covers the WHOLE passage — not just one paragraph's detail. The passage is about what geography is AND why it matters to human life.",
+      "Choices A, B, and C each cover only one paragraph's detail, not the whole passage. The central idea must wrap up everything the author said across all four paragraphs."
+    ],
+    se1: [
+      "The passage defines trade as 'voluntary exchange' — both sides choose to participate because they believe they benefit. That's the key difference from stealing.",
+      "The defining word is 'voluntary.' Both sides agree. Re-read the first paragraph — the passage is very direct about this."
+    ],
+    se2: [
+      "Exports go OUT of the producing country; imports come IN to the receiving country. Japan produces and sends = Japan exports. Canada receives = Canada imports.",
+      "Remember: EXport = EXIT (leaves the country). IMport = comes IN. Japan SENDS the cars → Japan exports. Canada RECEIVES them → Canada imports."
+    ],
+    se3: [
+      "The passage makes this chain clear: specialization → each country focuses on what it does best → no country does everything → countries need each other → interdependence.",
+      "Re-read paragraph 3. The logic is: specialization means you only make SOME things efficiently, so you need others to make what you don't. That's interdependence."
+    ],
+    se4: [
+      "This is an inference question — the passage doesn't say this directly, but the logic follows. If global trade affects 'stores and communities,' then trade disruption is felt by ordinary people, not just corporations.",
+      "The passage says 'everyday people feel the effects.' That's your clue. You're being asked to draw a conclusion: trade isn't abstract — it touches daily life."
+    ],
+    sn1: [
+      "Paragraph 2 says this directly: 'A surplus meant not everyone had to farm; some people could specialize in other tasks.' Surplus = specialization. That's the chain.",
+      "Go back to paragraph 2. The passage explains this precisely. It's not about government orders or crowding — it's about the food surplus freeing people up."
+    ],
+    sn2: [
+      "Paragraph 3 lists the components: cities + governments + written laws + division of labor + social classes = civilization. It's a complex society with all of these features together.",
+      "Any group living together or farming isn't automatically a civilization by the passage's definition. You need all those components listed in paragraph 3."
+    ],
+    sn3: [
+      "Paragraph 4 explicitly lists two challenges: vulnerability to droughts and crop failures, and disease spreading more easily in dense settlements.",
+      "The passage dedicates paragraph 4 to challenges. Look there. The answer choices that mention 'too much food' or 'laws being confusing' aren't in the passage."
+    ],
+    sn4: [
+      "This is the big-picture conclusion the whole passage builds toward. Agriculture → surplus → specialization → settlements → cities → civilization. The chain is the argument.",
+      "The passage traces a direct path: farming → surplus → settlement → civilization. Agriculture didn't just happen alongside civilization — the passage argues it was the cause."
+    ],
+    sr1: [
+      "The passage defines it in the same sentence: 'followers of each believe in one God.' Mono = one. You didn't even need prior knowledge — the definition is built in.",
+      "Context clue: the passage immediately explains the word: 'meaning followers of each believe in one God.' That IS the definition. Always read what comes after the dash."
+    ],
+    sr2: [
+      "The passage states all three share: origin in the Middle East, belief in one God, and core values like compassion and justice. Multiple paragraphs support this.",
+      "Be careful with choices A and B — they apply only to ONE religion, not all three. The question asks what they share. Look for details that appear across ALL paragraphs."
+    ],
+    sr3: [
+      "By acknowledging both peaceful and conflicted history, the author avoids oversimplification. This gives readers an honest, balanced picture — a key feature of informational writing.",
+      "Informational authors don't editorialize or argue for one side. This detail shows the author is being balanced and honest — that's their purpose here."
+    ],
+    sr4: [
+      "This detail shows Islam explicitly INCLUDES figures from Judaism and Christianity (Abraham, Moses, Jesus) — proof of connection, not separation.",
+      "The question asks for the best evidence of CONNECTION. Choices A and B just describe Islam's own founding. Choice D describes a practice. Choice C is the one that names shared figures."
+    ],
+    em1: [
+      "The central idea must cover ALL four paragraphs — agriculture, transportation, the calendar, and the Herodotus quote all point to one thing: the Nile didn't just help Egypt, it MADE Egypt.",
+      "Choices A, B, and D are single details from one paragraph each. The central idea wraps everything together. Ask: what point are ALL four paragraphs building toward?"
+    ],
+    em2: [
+      "Paragraph 2 is the evidence — specifically the sentence about farming 'year-round, dramatically increasing how much food they could produce.' That's direct support.",
+      "Don't confuse supporting details with each other. The question asks about MORE food. Only the irrigation sentence directly explains how production was 'dramatically increased.'"
+    ],
+    em3: [
+      "When an author compares something to a highway, they mean it was the main route for movement. The next sentence confirms: 'Goods, people, and ideas traveled up and down the river.' That's exactly what a highway does.",
+      "This is figurative language — the Nile isn't literally paved. Ask: what does a highway DO? It connects places and moves things. The passage confirms the Nile did both."
+    ],
+    em4: [
+      "The three-verb structure ('shaped it, defined it, made it possible') is intentional emphasis. The author is saying: the Nile wasn't just helpful — it was ESSENTIAL in three compounding ways. This is a common technique in strong nonfiction writing.",
+      "Authors use lists of verbs to intensify meaning. The graduation from 'shaped' to 'defined' to 'made it possible' is a build-up — the author is making the point stronger, not weaker."
+    ],
+    ec1: [
+      "The passage defines 'cultural diffusion' directly: 'the process by which cultural ideas, customs, and practices spread from one group to another.' The word 'diffusion' is always about spreading or dispersing.",
+      "This is a definition context clue — the sentence defines the term for you. 'Spread from one group to another' = the definition. Always look for dashes, commas, or the phrase 'is called' near an unfamiliar word."
+    ],
+    ec2: [
+      "The surrounding sentence gives you the clue: 'while keeping their own traditions.' That means they only CHOOSE certain elements — not everything. 'Selectively' = choosing some, not all.",
+      "The key word is 'selectively.' The example that follows in the passage shows what selective adoption looks like: take farming techniques, keep your own language and religion. Choose, don't wholesale copy."
+    ],
+    ec3: [
+      "Context: 'one of the most powerful channels for cultural diffusion' — and the following sentences explain how ideas TRAVELED along the Silk Road. A channel here is a pathway or route through which something moves.",
+      "Think about how 'channel' is used in everyday contexts: a river channel moves water; a TV channel moves information. Here it means a pathway through which culture spread."
+    ],
+    ec4: [
+      "The passage says hybrid culture is 'neither purely original nor purely borrowed' — it's a MIX. The word hybrid in biology means a cross between two species. Here it means a blend of two cultures.",
+      "'Neither purely original nor purely borrowed' is your clue. Something that is neither one thing nor the other — it's a blend, a combination. That's what hybrid means."
+    ],
+    ea1: [
+      "The detail that he 'gave up his wealth' to search for truth is an inference cue. You add what you know (wealthy people don't usually give things up) + the text clue = he was driven by purpose beyond comfort.",
+      "Inference = text clue + what you know. The text says he GAVE UP wealth. That means he chose something over money. What did he choose? To find the cause of suffering. So he prioritized truth over comfort."
+    ],
+    ea2: [
+      "Compare-contrast structure helps readers see relationships between two things. By putting both religions in one passage, the author helps readers see similarities AND differences simultaneously — more useful than reading them in isolation.",
+      "Ask: why would an author CHOOSE to put two subjects in one passage instead of two separate ones? Almost always it's to help you compare them. That's the purpose."
+    ],
+    ea3: [
+      "The passage is explicit: Hinduism's goal is moksha (liberation from rebirth); Buddhism's goal is nirvana (peace and freedom from the cycle of rebirth). These are parallel but distinct terms.",
+      "Re-read paragraphs 2 and 3. Each religion gets its own paragraph with its goal named. Karma and dharma are Hindu concepts; the Eightfold Path is Buddhist. The end-goals are moksha and nirvana."
+    ],
+    ea4: [
+      "Ending with present-day relevance is a classic author's move to make historical content feel worth knowing. 'This still matters today' is an implicit argument that students should pay attention.",
+      "Why do authors connect ancient events to the present? To show that studying history isn't just about the past — it shapes now. This ending is saying: what you're learning is still alive in the world."
+    ]
+  };
+
+  function getExplanation(key, wasCorrect) {
+    if (!explanations[key]) return '';
+    return wasCorrect ? explanations[key][0] : explanations[key][1];
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function switchSub(panel, subId) {
+    const panelEl = document.getElementById(panel);
+    panelEl.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+    panelEl.querySelectorAll('.snav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(subId).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function revealDef(btn) {
+    const def = btn.nextElementSibling;
+    def.classList.toggle('show');
+    btn.textContent = def.classList.contains('show') ? 'Hide' : 'Reveal Definition';
+  }
+
+  function updateWordCount() {
+    const text = document.getElementById('writing-box').value.trim();
+    const count = text === '' ? 0 : text.split(/\s+/).length;
+    const wc = document.getElementById('wc');
+    wc.textContent = count + ' word' + (count !== 1 ? 's' : '');
+    wc.style.color = count >= 80 ? 'var(--accent2)' : count >= 40 ? 'var(--accent)' : 'var(--muted)';
+  }
+
+  function checkItem(cb, id) {
+    const label = document.getElementById(id);
+    if (cb.checked) label.classList.add('checked');
+    else label.classList.remove('checked');
+  }
+</script>
+</body>
+</html>
